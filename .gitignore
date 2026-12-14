@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+weights/
+runs/
+.env
+.env.*
+*.log
+main.json
+rephrased.json
+scores.json
+.netrc
+Thumbs.db
+.DS_Store

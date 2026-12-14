@@ -1,0 +1,6 @@
+{
+  "name": "second-reel",
+  "private": true,
+  "type": "module",
+  "scripts": {"test": "node --test test_web.mjs"}
+}

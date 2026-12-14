@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Second Reel — Harbour Film Weekend</title>
+  <meta name="description" content="Which late film can you still catch? Run a film festival agent both ways, then inspect the Sentry traces behind 18 missed tickets.">
+  <meta name="theme-color" content="#f9f4e6">
+  <link rel="icon" href="mark.svg">
+  <meta property="og:image" content="https://eazyhood.github.io/second-reel/cover.jpg">
+  <link rel="preload" as="image" href="prints/signal.webp">
+  <link rel="preload" as="font" type="font/woff2" href="fonts/dm-serif-display-400.woff2" crossorigin>
+  <link rel="stylesheet" href="paper.css">
+  <script type="module" src="box-office.js"></script>
+</head>
+<body>
+<a class="skip" href="#box">Skip to films</a>
+<header class="wrap">
+  <a class="brand" href="#box" aria-label="Second Reel home"><img src="mark.svg" alt="" width="42" height="42">Second Reel</a>
+  <nav aria-label="Main"><a href="#programme">Programme</a><a href="#traces">Traces</a><a href="#film">Film</a>
+  <a href="https://github.com/EazyHood/second-reel" class="src">Code <span aria-hidden="true">↗</span></a></nav>
+</header>
+<noscript>Enable JavaScript to change screenings. The <a href="#traces">recorded traces</a> are available below.</noscript>
+<div role="alert" id="error" hidden>We couldn’t load the programme. Reload the page or <a href="#traces">read the original traces</a>.</div>
+<main>
+  <section id="box" class="wrap">
+    <div class="entry">
+      <p class="eyebrow"><span class="dash"></span> Harbour Film Weekend</p>
+      <h1>One more film<span>?</span></h1>
+      <p class="lead">The credits roll. You have a last bus to catch and six films still to start. What can you make?</p>
+      <form id="request">
+        <label class="label" for="wish">I’m in the mood for</label>
+        <div class="select"><select id="wish" name="wish" aria-describedby="phrase"></select></div>
+        <span class="sr" id="phrase"></span>
+        <div class="times">
+          <div><label class="label" for="end">First film ends</label>
+            <div class="knob"><button type="button" data-field="end" data-dir="-1" aria-label="Leave one minute earlier">−</button>
+              <output id="end" aria-live="off">23:42</output>
+              <button type="button" data-field="end" data-dir="1" aria-label="Leave one minute later">+</button></div>
+          </div>
+          <div><label class="label" for="deadline">Last bus</label>
+            <div class="knob"><button type="button" data-field="deadline" data-dir="-1" aria-label="Bus one minute earlier">−</button>
+              <output id="deadline" aria-live="off">02:00</output>
+              <button type="button" data-field="deadline" data-dir="1" aria-label="Bus one minute later">+</button></div>
+          </div>
+        </div>
+        <div class="access"><label><input type="checkbox" id="captions" checked> Captions</label><label><input type="checkbox" id="step_free"> Step-free route</label></div>
+        <div class="margin"><label for="margin">Arrive <output id="close">3 min</output> early</label><input type="range" id="margin" min="0" max="15" value="3" step="1"></div>
+        <a class="compact" href="#stage" id="quick"></a>
+        <div class="actions"><a href="#compare" class="primary">Compare both runs <span aria-hidden="true">↓</span></a>
+          <button id="reset" type="reset">Reset</button></div>
+      </form>
+      <p class="small">The agent runs here using saved Qwen scores. All six films and venues are fictional. <a href="#method">How it works</a></p>
+    </div>
+    <div id="stage">
+      <div class="proscenium">
+        <div id="art"></div>
+        <div class="stub" id="ticket"></div>
+      </div>
+      <div class="notice"><div id="logline"></div><a href="#programme">All six films <span aria-hidden="true">↓</span></a></div>
+      <div id="narrate" class="sr" role="status"></div>
+    </div>
+  </section>
+  <section id="compare" class="dark">
+    <div class="wrap">
+      <div class="sectiontop">
+        <div><p class="eyebrow"><span class="dash"></span> Agent replay</p><h2>Two ways to choose</h2></div>
+        <div class="cases"><label for="route" class="label">Recorded routes</label><div class="select"><select id="route"></select></div></div>
+      </div>
+      <p id="diagnosis"></p>
+      <div id="runs"></div>
+      <div class="below"><p id="source"></p><button id="edge" type="button">Try the one-minute test <span aria-hidden="true">→</span></button></div>
+      <div id="test" hidden><p>The last possible film gets you to the bus stop at 01:31. What if the bus leaves a minute earlier?</p><button id="toggle" type="button">Change to 01:30</button></div>
+    </div>
+  </section>
+  <section id="programme" class="wrap lower">
+    <div class="sectiontop"><div><p class="eyebrow"><span class="dash"></span> Screening guide</p><h2>Tonight at the harbour</h2></div><a href="#box">Edit your trip ↑</a></div>
+    <p class="sub">Open any poster to check the walk, captions and bus connection. Times cross midnight.</p>
+    <div id="posters"></div>
+    <dialog id="info" aria-labelledby="title"><form method="dialog"><button aria-label="Close screening details">Close ×</button></form><div id="more"></div></dialog>
+  </section>
+  <section id="traces" class="wrap lower">
+    <div class="eyebrow"><span class="dash"></span> Sentry trace room</div>
+    <h2>The four missing minutes</h2>
+    <p class="story">The visitor wanted an island mystery with captions. At 23:42, <em>Low Tide</em> was ten minutes away on the clock. The walk alone took eleven, and doors closed three minutes early.</p>
+    <div class="printpair">
+      <figure><a href="evidence/before.jpg"><img src="evidence/before.jpg" width="1016" height="454" loading="lazy" alt="Before, Sentry shows two chat calls and two connection checks in a single agent trace."></a><figcaption><b>Two guesses, no ticket.</b> The retry chose <em>Blue Hour</em>. There was enough time, but no caption track. The agent ran out of attempts. <a href="evidence/refused.jpg">Failed check ↗</a> · <a href="evidence/receipt.jpg">Token counts ↗</a></figcaption></figure>
+      <figure><a href="evidence/after.jpg"><img src="evidence/after.jpg" width="1016" height="454" loading="lazy" alt="After, Sentry shows a connection search and a single chat call followed by a final check."></a><figcaption><b>One call, a workable alternative.</b> Checking the six films first left four options. Qwen picked the radio mystery <em>Dead Air</em>, with 16 minutes to spare at the door. <a href="evidence/admit.jpg">Passed check ↗</a></figcaption></figure>
+    </div>
+    <div class="strip"><button type="button" id="original">Revisit this case ↑</button><button type="button" id="miss">See a wrong first choice ↑</button><a href="data/festival.json" download>Download the run data</a></div>
+  </section>
+  <section class="wrap lower" id="film">
+    <div><p class="eyebrow"><span class="dash"></span> Projection room / 00:48</p>
+    <h2>The missing ticket</h2>
+    <p>The same trip, from the first guess to the final gate. Watch for the two bright chat spans in the first trace.</p>
+    <a href="run.mp4">Open the film ↗</a> · <a href="run.vtt">Transcript</a></div>
+    <video controls playsinline preload="none" aria-label="Second Reel case study" width="1920" height="1080" poster="still.jpg">
+      <source src="run.mp4" type="video/mp4">
+      <track kind="captions" label="English" srclang="en" src="run.vtt">
+      <a href="run.mp4">Download the film</a>
+    </video>
+  </section>
+  <section id="method" class="wrap lower">
+    <div><p class="eyebrow"><span class="dash"></span> Field notes</p><h2>48 paired visits</h2>
+    <p>Eight routes, six requests, two policies. Both versions used the same local Qwen3-0.6B model, two chances to propose a film and a final connection check. The revised version also ran the check before asking the model.</p>
+    <p>Six trips had no possible film and 18 had only one. Pick first used 2,161 tokens on those 24 trips. Check first used zero.</p>
+    <p>The Python run generated 96 Sentry traces. The browser uses the saved scores for every possible shortlist and runs the decisions afresh. Custom routes never borrow a recorded time or send data to Sentry.</p>
+    <p>All timings come from the warm Python run, including tracing overhead. Provider fees were zero for local inference. Energy and hardware costs are separate.</p>
+    </div>
+    <div>
+    <table><caption>Recorded benchmark across 48 requests</caption>
+      <thead><tr><th scope="col">Measure</th><th scope="col">Pick first</th><th scope="col">Check first</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Viable visits served</th><td>24 / 42</td><td>42 / 42</td></tr>
+        <tr><th scope="row">First choice available &amp; picked</th><td>19 / 20</td><td>19 / 20</td></tr>
+        <tr><th scope="row">Model calls</th><td>77</td><td>24</td></tr>
+        <tr><th scope="row">Total tokens</th><td>3,721</td><td>1,092</td></tr>
+        <tr><th scope="row">Median run</th><td>243 ms</td><td>54 ms</td></tr>
+        <tr><th scope="row">95th percentile</th><td>383 ms</td><td>205 ms</td></tr>
+      </tbody>
+    </table>
+    <p class="small">Six visits had no solution. Both policies withheld a ticket. The revised search guarantees a valid option when one exists by using the same rules twice. This does not establish viewer satisfaction.</p>
+    </div>
+  </section>
+</main>
+<footer class="wrap"><span>Second Reel · EazyHood</span><a href="https://github.com/EazyHood/second-reel">Source &amp; reproduction ↗</a><a href="#box">Back to top ↑</a></footer>
+</body>
+</html>
